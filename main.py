@@ -13,7 +13,7 @@ import webbrowser
 from PythonClass.ApiClass import Api
 
 
-VERSION = "v0.1.0"
+VERSION = "v0.1.1"
 REPO = "redgamer12886/Budgeting-App-for-Roommates"
 
 
