@@ -14,7 +14,12 @@ class Api:
 
 
     if getattr(sys, "frozen", False): #running as the exe
-        path_db = Path(sys.executable).parent / "bank.db"
+        data_dir = Path(os.getenv("APPDATA")) / "BudgetAppRoommates"
+        data_dir.mkdir(parents=True, exists_ok=True)
+        path_db = data_dir / "bank.db"
+
+
+        
     else: #running from vsc
         path_db = Path(__file__).parent / "bank.db"
 
