@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Import CSV</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="style.css">
+
+
+<style>
+
+#follow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 48px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 9999;
+    size: 5;
+    width: 100px;
+}
+
+.imageStyle {
+    width: 96;
+}
+
+</style>
+
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="padding"> 
+            <button class="goodButton" onclick="importCSV()">Import CSV</button>
+            <p id="output"></p>
+        </div>
+
+
+
+
+        <div id="follow">
+            <img class="imageStyle" src="images/ship.png"/>
+        </div>
+        
+
+
+
+
+    </div>
+</body>
+<script src="sidebar.js"></script>
+<script>
+
+    async function importCSV(){
+        const finish = await pywebview.api.ImportCSVFile();
+        document.getElementById("output").textContent = "Imported " + finish + " rows from the CSV file.";
+    }
+
+    const follow = document.getElementById("follow");
+
+
+    let tarX = 0, tarY = 0, x = 0, y = 0, lastX = 0; 
+    
+
+    const folImg = follow.querySelector("img");
+    document.addEventListener("mousemove", (e) => {
+        tarX = e.clientX;
+        tarY = e.clientY;
+        
+        const dx = e.clientX - lastX;
+
+
+        if(dx < -1){
+            folImg.style.transform = "scaleX(-1)";
+        }else if(dx > 1){
+            folImg.style.transform = "scaleX(1)";
+        }
+
+        lastX = e.clientX;
+
+    })
+
+
+agressive = 50; // how much it go up and down by 
+wonder = false; // bool to swap up and down
+
+const bobSpeed = .005;
+const bobHeight = 25;
+
+    function animate(time){
+        
+        const dx = (tarX -x) * 0.001;
+        x += dx;
+        y += (tarY - y) * 0.001;
+        
+        
+        const murzuk = Math.sin(time * bobSpeed) * bobHeight;
+
+
+        follow.style.left = x + "px";
+        follow.style.top = (y + murzuk) + "px";
+        requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+
+
+</script>
+</html>
+
+

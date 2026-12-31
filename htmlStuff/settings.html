@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Budgeting App</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<style>
+
+/*see style.css for style stuff */
+
+</style>
+
+<body>
+    <div class="container-fluid">
+        <div class="padding"> 
+            
+        </div>
+    </div>
+
+</body>
+
+
+
+<script src="sidebar.js"></script>
+<script>
+    async function testing(){
+        const finish = await pywebview.api.testing();
+        document.getElementById("output").textContent = finish;
+    }
+
+
+
+    // Function to call the importCSV method from the Python API
+    async function importCSV(){
+        const finish = await pywebview.api.ImportCSVFile();
+        document.getElementById("output").textContent = "Imported " + finish + " rows from the CSV file.";
+    }
+
+</script>
+
+
+
+</html>

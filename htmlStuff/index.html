@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Budgeting App</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Page-specific styles. Move these into style.css if you prefer. */
+        main.home { flex: 1; min-width: 0; padding: 32px 40px; }
+
+        .home h1 { margin: 0; font-size: 1.1rem; color: var(--main-color); }
+        .home .sub { margin: 0 0 20px; color: #5d6b63; }
+
+        .grid { display: grid; gap: 20px; }
+        .top  { grid-template-columns: 2fr 1fr 1fr; }
+        .mid  { grid-template-columns: repeat(3, 1fr); margin-top: 20px; }
+        .low  { grid-template-columns: 3fr 2fr; margin-top: 20px; }
+        .bottom { grid-template-columns: auto;}
+        
+        .card {
+            background: var(--snow);
+            border: 1px solid rgba(22, 73, 54, 0.12);
+            border-radius: 14px;
+            padding: 20px 24px;
+            box-shadow: 0 4px 14px var(--shadow);
+        }
+        .card h2 { margin: 0 0 4px; font-size: 1rem; color: var(--main-color); }
+
+        /* The one memorable element: this month's net. */
+        .hero {
+            background: var(--main-color);
+            color: var(--cream);
+            border-bottom: 4px solid var(--gold);
+        }
+        .hero h2 { color: var(--gold); }
+        .hero .big { font-size: 3.4rem; font-weight: 800; line-height: 1.1; margin: 8px 0; }
+        .hero .note { margin: 0; opacity: 0.85; }
+
+        .stat .big { font-size: 1.8rem; font-weight: 800; margin: 6px 0 0; }
+        .stat .note { margin: 0; color: #5d6b63; font-size: 0.9rem; }
+
+        .pos { color: #1d704f; }
+        .neg { color: var(--side-color); }
+        .hero .pos, .hero .neg { color: inherit; }
+
+        .card table { margin: 8px 0 0; }
+        .card td, .card th { padding: 8px 6px; }
+        td.amt, th.amt { text-align: right; font-variant-numeric: tabular-nums; }
+
+        .bar-row { margin: 12px 0; }
+        .bar-row .label { display: flex; justify-content: space-between; font-size: 0.95rem; }
+        .bar { height: 8px; border-radius: 4px; background: #e8efe9; margin-top: 4px; }
+        .bar > div { height: 100%; border-radius: 4px; background: var(--side-color); }
+
+        .empty { color: #5d6b63; margin: 12px 0 0; }
+
+
+
+        .progressBar {
+            background-color: var(--gold);
+            width: 100%;
+            border-radius: 50px;
+            border-color: var(--cream);
+            overflow: hidden;
+        }
+
+        .progressFill {
+            height: 24px;
+            background-color: var(--side-color);
+            color: var(--cream);
+            text-align: center;
+            line-height: 24px;
+            transition: width 0.3s ease;
+            border-radius: 50px;
+            width: 50%;
+}
+
+        @media (max-width: 900px) {
+            .top, .mid, .low { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <main class="home">
+        <h1 id="today"></h1>
+        <p class="sub">Here is where your money stands.</p>
+
+        <!-- Row 1: this month's net, then the two months before it -->
+        <section class="grid top">
+            <div class="card hero">
+                <h2 id="curLabel">This month</h2>
+                <p class="big" id="curNet">--</p>
+                <p class="note" id="curNote">&nbsp;</p>
+            </div>
+            <div class="card stat">
+                <h2 id="prev1Label">Last month</h2>
+                <p class="big" id="prev1Net">--</p>
+                <p class="note" id="prev1Note">&nbsp;</p>
+            </div>
+            <div class="card stat">
+                <h2 id="prev2Label">Two months ago</h2>
+                <p class="big" id="prev2Net">--</p>
+                <p class="note" id="prev2Note">&nbsp;</p>
+            </div>
+        </section>
+
+        <!-- Row 2: this month's breakdown -->
+        <section class="grid mid">
+            <div class="card stat">
+                <h2>Money in</h2>
+                <p class="big pos" id="curIn">--</p>
+                <p class="note">This month</p>
+            </div>
+            <div class="card stat">
+                <h2>Money out</h2>
+                <p class="big neg" id="curOut">--</p>
+                <p class="note">This month</p>
+            </div>
+            <div class="card stat">
+                <h2>Transactions</h2>
+                <p class="big" id="curCount">--</p>
+                <p class="note" id="lastImport">&nbsp;</p>
+            </div>
+        </section>
+
+        <!-- Row 3: recent transactions and top spending -->
+        <section class="grid low">
+            <div class="card">
+                <h2>Recent transactions</h2>
+                <table>
+                    <thead>
+                        <tr><th>Date</th><th>Name</th><th class="amt">Amount</th></tr>
+                    </thead>
+                    <tbody id="recentBody"></tbody>
+                </table>
+                <p class="empty" id="recentEmpty" hidden>No transactions yet. Import a CSV to get started.</p>
+            </div>
+            <div class="card">
+                <h2>Biggest spending this month</h2>
+                <div id="topSpending"></div>
+                <p class="empty" id="topEmpty" hidden>No spending recorded this month.</p>
+            </div>
+        </section>
+
+<!-- catigory of spending, will do logic later-->
+        <section class="grid top">
+            <div class="card hero">
+                <h2>By Category</h2>
+                <div>
+                    <div class="progressBar">
+
+                        <div class="progressFill">
+
+                        </div>
+
+
+                    </div>
+
+
+
+                </div>
+                
+            </div>
+        </section>
+
+
+
+
+    </main>
+
+    <script src="sidebar.js"></script>
+    <script>
+        // Amounts are dollars right now. If you switch to integer cents, set this to 100.
+        const AMOUNT_DIVISOR = 1;
+
+        // ---------- helpers ----------
+        function fmtDate(d) {
+            // Local-time YYYY-MM-DD (toISOString would use UTC and can be off by a day).
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            return `${d.getFullYear()}-${m}-${day}`;
+        }
+
+        function monthRange(offset) {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = now.getMonth() - offset;
+            return {
+                start: fmtDate(new Date(y, m, 1)),
+                end: fmtDate(new Date(y, m + 1, 0)),
+                name: new Date(y, m, 1).toLocaleString("en-US", { month: "long" }),
+            };
+        }
+
+        function money(value, withSign) {
+            const v = value / AMOUNT_DIVISOR;
+            const text = Math.abs(v).toLocaleString("en-US", { style: "currency", currency: "USD" });
+            if (withSign) return (v < 0 ? "-" : "+") + text;
+            return v < 0 ? "-" + text : text;
+        }
+
+        function setNet(id, value) {
+            const el = document.getElementById(id);
+            el.textContent = money(value);
+            el.classList.remove("pos", "neg");
+            el.classList.add(value < 0 ? "neg" : "pos");
+        }
+
+        // ---------- loaders ----------
+        async function loadMonthCards() {
+            const slots = [
+                { offset: 0, label: "curLabel", net: "curNet", note: "curNote" },
+                { offset: 1, label: "prev1Label", net: "prev1Net", note: "prev1Note" },
+                { offset: 2, label: "prev2Label", net: "prev2Net", note: "prev2Note" },
+            ];
+
+            for (const s of slots) {
+                const r = monthRange(s.offset);
+                const data = await pywebview.api.getMonthSummary(r.start, r.end);
+
+                document.getElementById(s.label).textContent =
+                    s.offset === 0 ? `${r.name} so far` : r.name;
+                setNet(s.net, data.net);
+                document.getElementById(s.note).textContent =
+                    `${money(data.income)} in, ${money(data.spending)} out`;
+
+                if (s.offset === 0) {
+                    document.getElementById("curIn").textContent = money(data.income);
+                    document.getElementById("curOut").textContent = money(data.spending);
+                    document.getElementById("curCount").textContent = data.count;
+                }
+            }
+        }
+
+        async function loadRecent() {
+            const rows = await pywebview.api.getRecentTransactions(6);
+            const body = document.getElementById("recentBody");
+            body.innerHTML = "";
+            document.getElementById("recentEmpty").hidden = rows.length > 0;
+
+            for (const t of rows) {
+                const tr = document.createElement("tr");
+
+                const date = document.createElement("td");
+                date.textContent = t.date;
+
+                const name = document.createElement("td");
+                name.textContent = t.name;      // textContent keeps odd characters safe
+
+                const amt = document.createElement("td");
+                amt.className = "amt " + (t.amount < 0 ? "neg" : "pos");
+                amt.textContent = money(t.amount, true);
+
+                tr.append(date, name, amt);
+                body.appendChild(tr);
+            }
+
+            if (rows.length) {
+                document.getElementById("lastImport").textContent = `Latest: ${rows[0].date}`;
+            }
+        }
+
+        async function loadTopSpending() {
+            const r = monthRange(0);
+            const rows = await pywebview.api.getTopSpending(r.start, r.end, 5);
+            const box = document.getElementById("topSpending");
+            box.innerHTML = "";
+            document.getElementById("topEmpty").hidden = rows.length > 0;
+            if (!rows.length) return;
+
+            const biggest = Math.abs(rows[0].total);
+            for (const item of rows) {
+                const wrap = document.createElement("div");
+                wrap.className = "bar-row";
+
+                const label = document.createElement("div");
+                label.className = "label";
+                const n = document.createElement("span");
+                n.textContent = item.name;
+                const v = document.createElement("span");
+                v.textContent = money(item.total);
+                label.append(n, v);
+
+                const bar = document.createElement("div");
+                bar.className = "bar";
+                const fill = document.createElement("div");
+                fill.style.width = (Math.abs(item.total) / biggest * 100) + "%";
+                bar.appendChild(fill);
+
+                wrap.append(label, bar);
+                box.appendChild(wrap);
+            }
+        }
+
+        async function loadAll() {
+            document.getElementById("today").textContent =
+                new Date().toLocaleDateString("en-US", {
+                    weekday: "long", month: "long", day: "numeric", year: "numeric",
+                });
+            await Promise.all([loadMonthCards(), loadRecent(), loadTopSpending()]);
+        }
+
+        window.addEventListener("pywebviewready", loadAll);
+    </script>
+</body>
+</html>

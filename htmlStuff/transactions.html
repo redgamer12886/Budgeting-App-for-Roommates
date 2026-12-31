@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Budgeting App</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<style>
+
+/*see style.css for style stuff */
+
+</style>
+
+<body>
+    <div class="container-fluid">
+        <div class="padding"> 
+            <div id="rangeButtons">
+                <button class="goodButton" data-range="last7">Last 7 days</button>
+                <button class="goodButton" data-range="last30">Last 30 days</button>
+                <button class="goodButton" data-range="thisWeek">This week</button>
+                <button class="goodButton" data-range="lastWeek">Last week</button>
+                <button class="goodButton" data-range="thisMonth">This month</button>
+                <button class="goodButton" data-range="lastMonth">Last month</button>
+            </div>
+            <p id="rangeLabel"></p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Name</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionTableBody">
+                    
+                </tbody>
+            </table>
+
+
+
+        </div>
+    </div>
+
+</body>
+
+
+
+<script src="sidebar.js"></script>
+
+<script>
+    async function testing(){
+        const finish = await pywebview.api.testing();
+        document.getElementById("output").textContent = finish;
+    }
+
+
+   // Format a Date as YYYY-MM-DD using LOCAL time.
+// (toISOString() uses UTC and can be off by a day.)
+function fmt(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+}
+
+function getRange(name) {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const d = now.getDate();
+    const sinceMonday = (now.getDay() + 6) % 7;   // Mon=0 ... Sun=6
+
+    switch (name) {
+        case "last7":     return [new Date(y, m, d - 7), now];
+        case "last30":    return [new Date(y, m, d - 30), now];
+        case "thisWeek":  return [new Date(y, m, d - sinceMonday),
+                                  new Date(y, m, d - sinceMonday + 6)];
+        case "lastWeek":  return [new Date(y, m, d - sinceMonday - 7),
+                                  new Date(y, m, d - sinceMonday - 1)];
+        case "thisMonth": return [new Date(y, m, 1), new Date(y, m + 1, 0)];
+        case "lastMonth": return [new Date(y, m - 1, 1), new Date(y, m, 0)];
+    }
+}
+
+async function loadRange(name) {
+    const [start, end] = getRange(name).map(fmt);
+    document.getElementById("rangeLabel").textContent = `${start} to ${end}`;
+
+    const transactions = await pywebview.api.getLastEntries(start, end);
+    const tableBody = document.getElementById("transactionTableBody");
+    tableBody.innerHTML = "";
+
+    for (const t of transactions) {
+        const row = document.createElement("tr");
+        for (const text of [t.Id, t.date, t.amount, t.name]) {
+            const td = document.createElement("td");
+            td.textContent = text;
+            row.appendChild(td);
+        }
+        tableBody.appendChild(row);
+    }
+}
+
+
+
+
+
+    // Function to call the importCSV method from the Python API
+    async function importCSV(){
+        const finish = await pywebview.api.ImportCSVFile();
+        document.getElementById("output").textContent = "Imported " + finish + " rows from the CSV file.";
+    }
+
+
+
+
+
+    //regular javascript down here, running some functions, like making the table load
+
+    document.querySelectorAll("#rangeButtons button").forEach(btn => {
+    btn.addEventListener("click", () => loadRange(btn.dataset.range));
+    });
+
+window.addEventListener("pywebviewready", () => loadRange("last30"));
+
+
+</script>
+
+
+
+</html>

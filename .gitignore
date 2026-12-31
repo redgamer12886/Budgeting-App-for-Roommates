@@ -1,0 +1,4 @@
+Schema_notes.txt
+#all db files
+*.db
+__pycache__
