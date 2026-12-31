@@ -2,3 +2,7 @@ Schema_notes.txt
 #all db files
 *.db
 __pycache__
+build/
+dist/
+*.spec
+.env
