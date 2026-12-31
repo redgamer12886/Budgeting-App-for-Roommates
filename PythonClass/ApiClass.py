@@ -15,7 +15,7 @@ class Api:
 
     if getattr(sys, "frozen", False): #running as the exe
         data_dir = Path(os.getenv("APPDATA")) / "BudgetAppRoommates"
-        data_dir.mkdir(parents=True, exists_ok=True)
+        data_dir.mkdir(parents=True, exist_ok=True)
         path_db = data_dir / "bank.db"
 
 
