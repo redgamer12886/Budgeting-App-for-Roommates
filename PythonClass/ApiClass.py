@@ -4,6 +4,7 @@ import datetime
 import sqlite3
 from tkinter import filedialog
 from pathlib import Path
+import sys
 
 import webview
 
@@ -11,7 +12,11 @@ import webview
 
 class Api:
 
-    path_db = Path(__file__).parent / "bank.db"
+
+    if getattr(sys, "frozen", False): #running as the exe
+        path_db = Path(sys.executable).parent / "bank.db"
+    else: #running from vsc
+        path_db = Path(__file__).parent / "bank.db"
 
     def __init__(self):
         #check if bank.db exists, if not create it and the table
