@@ -22,19 +22,39 @@ def resourcePath(name):
     return os.path.join(base, name)
 
 def checkUpdate(window):
-    try:
-        url = f"https://api.github.com/repos/{REPO}/releases/latest"
+    if not getattr(sys, "frozen", False):
+        return  # never replace python.exe when running from VS Code
 
-        #opens the url, and loads it. checks the version name
+    exe = sys.executable
+    new, old = exe + ".new", exe + ".old"
+    try:
+        if os.path.exists(old):
+            os.remove(old)  # leftover from the last update
+
+        url = f"https://api.github.com/repos/{REPO}/releases/latest"
         with urllib.request.urlopen(url, timeout=5) as r:
             latest = json.load(r)
-        if latest["tag_name"] != VERSION:
-            #if the version name isnt this version, propmpt to update
-            if window.create_confirmation_dialog("Update available", "Download the new version?? please do that unless i told you not to"):
-                webbrowser.open(latest["html_url"])
+        if latest["tag_name"] == VERSION:
+            return
+        if not window.create_confirmation_dialog("Update available", "Please install, unless i told you not to"):
+            return
 
-    except Exception:
-        pass
+        asset = next(a for a in latest["assets"] if a["name"].endswith(".exe"))
+        urllib.request.urlretrieve(asset["browser_download_url"], new)
+        if os.path.getsize(new) != asset["size"]:
+            raise OSError("Incomplete download")
+
+        os.rename(exe, old)  # Windows lets you rename a running exe
+        try:
+            os.rename(new, exe)
+        except OSError:
+            os.rename(old, exe)  # put the original back
+            raise
+
+        window.create_confirmation_dialog("Updated", "The app will now close. Open it again to finish.")
+        window.destroy()
+    except Exception as e:
+        print("update failed:", e)
 
 
 
