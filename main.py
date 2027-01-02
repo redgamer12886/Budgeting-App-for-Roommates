@@ -8,13 +8,29 @@ import sys
 import urllib.request
 import webbrowser
 import shutil
-
+import ssl
+import certifi
 
 from PythonClass.ApiClass import Api
 
 
-VERSION = "v0.1.4"
+VERSION = "v0.1.5"
 REPO = "redgamer12886/Budgeting-App-for-Roommates"
+
+
+
+
+
+# makes sure that the app can access the internet and download the latest version of the app, even if the user has a self signed certificate
+context = ssl.create_default_context(cafile=certifi.where())
+urllib.request.install_opener(urllib.request.build_opener(urllib.request.HTTPSHandler(context=context)))
+
+
+
+
+
+
+
 
 
 def resourcePath(name):
