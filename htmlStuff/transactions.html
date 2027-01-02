@@ -31,6 +31,7 @@
                         <th>Date</th>
                         <th>Amount</th>
                         <th>Name</th>
+                        <th>Delete</th>
                     </tr>
                 </thead>
                 <tbody id="transactionTableBody">
@@ -99,6 +100,20 @@ async function loadRange(name) {
             td.textContent = text;
             row.appendChild(td);
         }
+        const cell = document.createElement("td");
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "x";
+        deleteButton.title = "Delete this transaction";
+
+        deleteButton.addEventListener("click", async () => {
+            if (confirm(`Are you sure you want to delete transaction ${t.Id}?`)) {
+                await pywebview.api.DeleteTransaction(t.Id);
+                loadRange(name);  // Refresh the table after deletion
+            }
+        });
+
+        cell.appendChild(deleteButton);
+        row.appendChild(cell);
         tableBody.appendChild(row);
     }
 }

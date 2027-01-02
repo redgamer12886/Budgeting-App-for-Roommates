@@ -73,9 +73,15 @@ class Api:
         contents = csv.reader(file)
         #gets the rows it needs, not the ones it doenst
         for row in contents:
-            #makes it so i convert all the dates from 01/01/2026
-            #double datetime becuase its calling the datetime module and the datetime class within it, so its datetime.datetime
-            iso_date = datetime.datetime.strptime(row[int(fileDate)-1], "%m/%d/%Y").date().isoformat()
+
+            try:
+                #makes it so i convert all the dates from 01/01/2026
+                #double datetime becuase its calling the datetime module and the datetime class within it, so its datetime.datetime
+                iso_date = datetime.datetime.strptime(row[int(fileDate)-1], "%m/%d/%Y").date().isoformat()
+
+            except (ValueError, IndexError):
+                continue #go to next row if the date is not in the right format or if the column number is out of range
+
             #sets rows to be variables for inserting them
             amount = row[int(fileAmount)-1]
             name = row[int(fileName)-1]
@@ -186,6 +192,12 @@ class Api:
             return [{"name": r[0], "total": r[1]} for r in rows]
         finally:
             db.close()
+
+    def DeleteTransaction(self, transaction_id):
+        conn = sqlite3.connect(self.path_db)
+        with conn:  # commits the delete
+            conn.execute("DELETE FROM transactions WHERE id = ?", (transaction_id,))
+        conn.close()
 
     
     def testing(self):

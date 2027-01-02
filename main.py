@@ -69,6 +69,6 @@ title = "is title"
 #second param is an html page or url
 windowObject = webview.create_window(title, resourcePath("htmlStuff/index.html"), js_api=Api())
 
-webview.start(checkUpdate, windowObject, private_mode=False)
+webview.start(checkUpdate, windowObject, private_mode=False, debug=True)
 
 
