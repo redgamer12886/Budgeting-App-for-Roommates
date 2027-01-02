@@ -13,7 +13,7 @@ import webbrowser
 from PythonClass.ApiClass import Api
 
 
-VERSION = "v0.1.2"
+VERSION = "v0.1.3"
 REPO = "redgamer12886/Budgeting-App-for-Roommates"
 
 
@@ -69,6 +69,6 @@ title = "is title"
 #second param is an html page or url
 windowObject = webview.create_window(title, resourcePath("htmlStuff/index.html"), js_api=Api())
 
-webview.start(checkUpdate, windowObject)
+webview.start(checkUpdate, windowObject, private_mode=False)
 
 

@@ -52,7 +52,7 @@ class Api:
             db.close()
 
         
-    def ImportCSVFile(self):
+    def ImportCSVFile(self, fileDate, fileAmount, fileName):
            
 
         count = 0 #keeps running total of things insterted on this file import
@@ -75,10 +75,10 @@ class Api:
         for row in contents:
             #makes it so i convert all the dates from 01/01/2026
             #double datetime becuase its calling the datetime module and the datetime class within it, so its datetime.datetime
-            iso_date = datetime.datetime.strptime(row[0], "%m/%d/%Y").date().isoformat()
+            iso_date = datetime.datetime.strptime(row[int(fileDate)-1], "%m/%d/%Y").date().isoformat()
             #sets rows to be variables for inserting them
-            amount = row[1]
-            name = row[3]
+            amount = row[int(fileAmount)-1]
+            name = row[int(fileName)-1]
             #executes the sql to insert it all into the database
             cursor.execute(
                 "INSERT OR IGNORE INTO bank_statements (date, amount, name) VALUES(?,?,?)",

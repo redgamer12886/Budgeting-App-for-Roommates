@@ -33,6 +33,25 @@
             <button class="goodButton" onclick="importCSV()">Import CSV</button>
             <p id="output"></p>
         </div>
+            <!--drop down for instructions on how to do it-->
+            <details>
+                <summary>How to Import CSV</summary>
+                <p>1. Select your CSV file.</p>
+                <p>2. Enter the column numbers for Date, Amount, and Name. (Column numbers start from 1, pick the column that contains the date, amount, and name respectively)</p>
+                <p>3. Click "Import CSV".</p>
+            </details>
+
+
+
+        <div class="padding">
+            <input type="number" id="fileDate" placeholder="Column for Date">
+            <input type="number" id="fileAmount" placeholder="Column for Amount">
+            <input type="number" id="fileName" placeholder="Column for Name">
+        </div>
+
+
+
+        
 
 
 
@@ -50,17 +69,42 @@
 <script src="sidebar.js"></script>
 <script>
 
+
+const savedFields = ["fileDate", "fileAmount", "fileName"];
+//loads the saved fields from local storage and sets them to the input fields
+
+savedFields.forEach(field => {
+    const input = document.getElementById(field);
+    const savedValue = localStorage.getItem(field);
+    if (savedValue) {
+        input.value = savedValue;
+    }
+
+    input.addEventListener("input", () => {
+        localStorage.setItem(field, input.value);
+    });
+});
+
+
     async function importCSV(){
-        const finish = await pywebview.api.ImportCSVFile();
+//gets the columns for your csv file in which one they are to import from, so you can have a csv file with different column orders and it will still work
+        const fileDate = document.getElementById("fileDate").value;
+        const fileAmount = document.getElementById("fileAmount").value;
+        const fileName = document.getElementById("fileName").value;
+
+//passes the columns to the python function to import the csv file, and then returns how many rows were imported and displays it on the page
+        const finish = await pywebview.api.ImportCSVFile(fileDate, fileAmount, fileName);
         document.getElementById("output").textContent = "Imported " + finish + " rows from the CSV file.";
     }
 
+
+
+
+
+
+    //boat stuff
     const follow = document.getElementById("follow");
-
-
     let tarX = 0, tarY = 0, x = 0, y = 0, lastX = 0; 
-    
-
     const folImg = follow.querySelector("img");
     document.addEventListener("mousemove", (e) => {
         tarX = e.clientX;

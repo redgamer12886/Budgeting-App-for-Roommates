@@ -108,3 +108,24 @@ body {
 .padding {
     padding: 24px;
 }
+
+
+
+/* Details element styling for collapsible instructions. */
+
+details {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 8px 12px;
+    interpolate-size: allow-keywords;  /* lets height animate to auto */
+}
+
+details::details-content {
+    height: 0;
+    overflow: hidden;
+    transition: height 0.3s, content-visibility 0.3s allow-discrete;
+}
+
+details[open]::details-content {
+    height: auto;
+}
