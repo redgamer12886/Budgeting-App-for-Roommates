@@ -7,7 +7,7 @@ import os
 import sys
 import urllib.request
 import webbrowser
-
+import shutil
 
 
 from PythonClass.ApiClass import Api
@@ -66,9 +66,17 @@ title = "is title"
 #htmlFile = Path(__file__).parent / "htmlStuff" / "index.html"
 
 
+
+cache =os.path.join(os.environ["APPDATA"], "pywebview", "EBWebView", "Default", "Cache") # So much googling to find this..... 
+shutil.rmtree(cache, ignore_errors=True)  # Clear the cache to avoid loading old content
+
+
 #second param is an html page or url
 windowObject = webview.create_window(title, resourcePath("htmlStuff/index.html"), js_api=Api())
 
-webview.start(checkUpdate, windowObject, private_mode=False, debug=True)
+
+
+
+webview.start(checkUpdate, windowObject, private_mode=False)
 
 

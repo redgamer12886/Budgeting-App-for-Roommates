@@ -196,7 +196,7 @@ class Api:
     def DeleteTransaction(self, transaction_id):
         conn = sqlite3.connect(self.path_db)
         with conn:  # commits the delete
-            conn.execute("DELETE FROM transactions WHERE id = ?", (transaction_id,))
+            conn.execute("DELETE FROM bank_statements WHERE id = ?", (transaction_id,))
         conn.close()
 
     

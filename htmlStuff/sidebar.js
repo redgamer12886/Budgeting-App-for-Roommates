@@ -23,7 +23,7 @@ for(const p of pages){
     if(p.href === current){ 
         button.classList.add("active"); // Add the "active" class to the button if it corresponds to the current page
     }
-    button.addEventListener("click", () => { location.href = p.href; }); // Add a click event listener to navigate to the corresponding page when the button is clicked
+    button.addEventListener("click", () => { location.href = p.href + "?v=" + Date.now(); }); // Add a click event listener to navigate to the corresponding page when the button is clicked, makes it load a new adress so no cached page info is used
     navigation.appendChild(button);
 }
 
