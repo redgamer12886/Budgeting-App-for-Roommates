@@ -3,8 +3,9 @@ const pages = [
     { name: "Home", href: "index.html" },
     { name: "Transactions", href: "transactions.html" },
     { name: "Import", href: "import.html" },
+    { name: "Budgeting", href: "budgeting.html" },
     { name: "Settings", href: "settings.html" },
-
+    
 //each of the pages in the sidebar, name of it, icon, and link to page
 
 ];

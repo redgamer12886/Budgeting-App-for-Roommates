@@ -1,12 +1,10 @@
 #testing pywebview for ui stuff, this one seems promising, its HTML based which should be cool
 
 import webview
-from pathlib import Path
 import json
 import os
 import sys
 import urllib.request
-import webbrowser
 import shutil
 import ssl
 import certifi
@@ -14,7 +12,7 @@ import certifi
 from PythonClass.ApiClass import Api
 
 
-VERSION = "v0.1.5"
+VERSION = "v0.1.6"
 REPO = "redgamer12886/Budgeting-App-for-Roommates"
 
 
@@ -85,6 +83,7 @@ title = "is title"
 
 cache =os.path.join(os.environ["APPDATA"], "pywebview", "EBWebView", "Default", "Cache") # So much googling to find this..... 
 shutil.rmtree(cache, ignore_errors=True)  # Clear the cache to avoid loading old content
+
 
 
 #second param is an html page or url

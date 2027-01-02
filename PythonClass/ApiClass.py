@@ -2,7 +2,6 @@
 import csv
 import datetime
 import sqlite3
-from tkinter import filedialog
 from pathlib import Path
 import sys
 import os
@@ -25,7 +24,6 @@ class Api:
 
     def __init__(self):
         #check if bank.db exists, if not create it and the table
-        if not self.path_db.exists():
 
             #if file doenst exist, create bank.db
             
@@ -45,7 +43,14 @@ class Api:
             )
             """)
 
-
+            cursor.execute("""
+            CREATE TABLE IF NOT EXISTS budget(
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                type TEXT NOT NULL,
+                name TEXT NOT NULL,
+                amount INTEGER)
+                """)
+            
             #commit changes, then close db and cursor
             db.commit()
             cursor.close()
@@ -199,7 +204,28 @@ class Api:
             conn.execute("DELETE FROM bank_statements WHERE id = ?", (transaction_id,))
         conn.close()
 
-    
+    def addBudgetItem(self, item_type, name, amount):
+        conn = sqlite3.connect(self.path_db)
+        with conn:
+            conn.execute(
+                "INSERT INTO budget (type, name, amount) VALUES (?, ?, ?)",
+                (item_type, name, amount),
+            )
+        conn.close()
+    def getBudgetItems(self):
+        conn = sqlite3.connect(self.path_db)
+        conn.row_factory = sqlite3.Row
+        try:
+            rows = conn.execute("SELECT * FROM budget").fetchall()
+            return [dict(r) for r in rows]
+        finally:
+            conn.close()
+    def deleteBudgetItem(self, item_id):
+        conn = sqlite3.connect(self.path_db)
+        with conn:
+            conn.execute("DELETE FROM budget WHERE id = ?", (item_id,))
+        conn.close()
+
     def testing(self):
         return "hello world, this is in python"
 

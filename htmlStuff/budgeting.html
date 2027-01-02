@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Import CSV</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="style.css">
+
+
+<style>
+
+
+
+.imageStyle {
+    width: 96;
+}
+
+</style>
+
+</head>
+<body>
+
+    <div class="container-fluid">
+        <div class="card">
+        <select id="itemType">
+            <option value="bill">Bill</option>
+            <option value="income">Income</option>
+            <option value="savings">Savings</option>
+        </select>
+    </div>
+    <div class="card">
+        <input type="text" id="itemName" placeholder="Name">
+        <input type="number" id="itemAmount" placeholder="Amount" step="0.01">
+        <button id="addButton">Add</button>
+    </div>
+
+    
+ 
+
+
+<section class="grid low">
+            <div class="card">
+                <h2>Budget Items</h2>
+                <table>
+                    <thead>
+                        <tr><th>Type</th><th>Name</th><th class="amt">Amount</th></tr>
+                    </thead>
+                    <tbody id="recentBody"></tbody>
+                </table>
+                <p class="empty" id="recentEmpty" hidden>No data, please add some</p>
+            </div>
+            <div class="card">
+                <h2>Total income, bills, and savings</h2>
+                <div class="hero card padding">
+                    <div id="totalIncome"></div>
+                    <div id="totalBills"></div>
+                    <div id="totalSavings"></div>
+
+                </div>
+                <p class="empty" id="topEmpty" hidden>No data available.</p>
+            </div>
+        </section>
+        
+
+
+    </div>
+    </body>
+    <script src="sidebar.js"></script>
+
+<script>
+const typeInput = document.getElementById("itemType");
+const nameInput = document.getElementById("itemName");
+const amountInput = document.getElementById("itemAmount");
+
+// get the items from Python and draw them on the page
+async function showItems() {
+    const items = await pywebview.api.getBudgetItems();
+    const body = document.getElementById("recentBody");
+    body.innerHTML = "";               // clear the old rows
+    const totals = { income: 0, bill: 0, savings: 0 };
+
+    for (const item of items) {
+        const row = document.createElement("tr");
+
+        // one cell each for type, name and amount
+        for (const text of [item.type, item.name, "$" + item.amount.toFixed(2)]) {
+            const cell = document.createElement("td");
+            cell.textContent = text;
+            row.appendChild(cell);
+        }
+
+        // one more cell for the delete button
+        const x = document.createElement("button");
+        x.textContent = "X";
+        x.addEventListener("click", async () => {
+            await pywebview.api.deleteBudgetItem(item.Id);
+            await showItems();         // redraw
+        });
+        const cell = document.createElement("td");
+        cell.appendChild(x);
+        row.appendChild(cell);
+
+        body.appendChild(row);
+        totals[item.type] += item.amount;
+    }
+    //splits it vertically
+    document.getElementById("totalIncome").textContent =
+        `Income: $${totals.income.toFixed(2)}`;
+    
+    document.getElementById("totalBills").textContent =
+        `Bills: $${totals.bill.toFixed(2)}`;
+
+    document.getElementById("totalSavings").textContent =
+        `Savings: $${totals.savings.toFixed(2)}`;
+
+
+
+    // show the "no data" messages only when there are no items
+    document.getElementById("recentEmpty").hidden = items.length > 0;
+    document.getElementById("topEmpty").hidden = items.length > 0;
+}
+
+
+
+// what happens when you click Add
+document.getElementById("addButton").addEventListener("click", async () => {
+    const name = nameInput.value.trim();
+    const amount = parseFloat(amountInput.value);
+    if (!name || Number.isNaN(amount)) return;   // stop if something's blank
+
+    await pywebview.api.addBudgetItem(typeInput.value, name, amount);
+    nameInput.value = "";
+    amountInput.value = "";
+    await showItems();
+});
+
+// load the items when the app is ready
+window.addEventListener("pywebviewready", showItems);
+</script>
+</html>
+
+
