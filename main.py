@@ -13,7 +13,7 @@ import shutil
 from PythonClass.ApiClass import Api
 
 
-VERSION = "v0.1.3"
+VERSION = "v0.1.4"
 REPO = "redgamer12886/Budgeting-App-for-Roommates"
 
 
